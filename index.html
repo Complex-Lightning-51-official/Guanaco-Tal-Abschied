@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Abschied aus dem Tal</title>
+<meta name="claude:search" content="An interactive goodbye card in German, in the form of an illustrated map game with lives, a secret card-duel boss and no emojis. After entering a code, the player follows a path through five areas (plains, bee meadow, forest, beach, mountain) and plays illustrated maths levels, including clicking points on a coordinate grid. Each level unlocks a short personal message, and a few bees are hidden around. Similar to a level-select puzzle game or digital greeting card.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg1:#dcd8e6;--bg2:#e6d3a0;--ink:#1d3b47;--sub:#5d6f74;--card:#fffdf6;--line:#e4d8b8;--accent:#386c78;--accent-ink:#fff;--ok:#1f8a54;--bad:#c23b3b;--note:#fff0c4;--orange:#c47a3a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#232433;--bg2:#3a3220;--ink:#f1ece0;--sub:#b9b2a0;--card:#2b2b36;--line:#47455a;--accent:#7fc0cf;--accent-ink:#0e2229;--ok:#5fd39a;--bad:#ff8a8a;--note:#41381f}}
+:root[data-theme="dark"]{--bg1:#232433;--bg2:#3a3220;--ink:#f1ece0;--sub:#b9b2a0;--card:#2b2b36;--line:#47455a;--accent:#7fc0cf;--accent-ink:#0e2229;--ok:#5fd39a;--bad:#ff8a8a;--note:#41381f}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:linear-gradient(var(--bg1),var(--bg2)) fixed;color:var(--ink);font:17px/1.5 "Trebuchet MS","Segoe UI",Verdana,sans-serif}
+main{max-width:940px;margin:0 auto;padding:16px 16px 48px}
+h1{font:700 1.9rem/1.15 Georgia,"Times New Roman",serif;margin:6px 0}
+p{margin:0 0 12px}.sub{color:var(--sub)}
+.w{max-width:700px;margin:0 auto}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:8px 0 6px;font-weight:700;color:var(--sub)}
+.bi{width:22px;height:18px;vertical-align:middle}
+.card{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px}
+.lvl{font-weight:700;color:var(--sub);margin-bottom:6px}
+.q{font:700 1.3rem/1.35 Georgia,serif;margin:0 0 12px}
+.ins{font-weight:700;color:var(--accent);margin:0 0 14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,input{font:inherit}
+button{cursor:pointer;border:2px solid var(--accent);background:transparent;color:var(--ink);border-radius:12px;padding:12px;min-height:48px}
+button:hover{background:var(--accent);color:var(--accent-ink)}
+button.pick{background:var(--accent);color:var(--accent-ink)}
+button.primary{background:var(--accent);color:var(--accent-ink);width:100%;margin-top:14px;font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.link{border:0;min-height:0;padding:4px 0;color:var(--accent);text-decoration:underline}
+button.link:hover{background:none;color:var(--accent)}
+input{width:100%;box-sizing:border-box;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fb{min-height:1.5em;margin-top:12px;font-weight:700}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.note{background:var(--note);border-radius:12px;padding:14px;margin-top:14px;border-left:5px solid var(--orange)}
+.msgs .note{margin:10px 0}.note b{display:block;font-size:.85rem;color:var(--sub);font-weight:600}
+.sig{font:italic 1.2rem Georgia,serif;margin-top:18px;text-align:right}
+.frame{background:#fffdf6;border-radius:24px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.15)}
+.map{position:relative;aspect-ratio:800/520;border-radius:18px;overflow:hidden}
+.map>svg:first-child{position:absolute;inset:0;width:100%;height:100%}
+.node{min-height:0;min-width:0;position:absolute;transform:translate(-50%,-50%);width:clamp(38px,8vw,56px);height:clamp(38px,8vw,56px);border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:clamp(16px,3.4vw,24px);border:4px solid #fff;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.node.done,.node.done:hover{background:#e8b93e;color:#6b4700}.node.cur,.node.cur:hover{background:#c47a3a;color:#fff;animation:pulse 1.8s infinite}
+.node.lock,.node.lock:hover{background:#a9a58f;color:#fff;cursor:not-allowed}.node.sel{outline:3px solid #fff;outline-offset:2px}
+.node i{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;white-space:nowrap;font-style:normal;font-size:clamp(11px,2.2vw,15px);color:#25343a;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(196,122,58,.3)}}
+.llama{position:absolute;width:clamp(22px,4.2vw,34px);transform:translate(-50%,-100%);pointer-events:none;z-index:3;transition:left .6s,top .6s}
+.info{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:14px;border-left:10px solid var(--orange)}
+.ic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem}
+.info div{flex:1}.info b{font-size:1.2rem}.info button{width:auto;margin:0;padding:12px 22px}
+.bee{position:absolute;background:none;border:0;padding:6px;min-height:0;line-height:0;opacity:.55;filter:saturate(.7);z-index:4}
+.bee svg{width:15px;height:9px}.bee:hover{background:none;opacity:1}
+.node.boss,.node.boss:hover{background:#8a4fc0;color:#fff;animation:pulse 1.8s infinite}.node.boss.done,.node.boss.done:hover{background:#e8b93e;color:#6b4700;animation:none}
+.hand{display:flex;flex-wrap:wrap;gap:8px}
+.cardb{position:relative;width:96px;height:132px;padding:12px 6px 8px;border-radius:12px;border:3px solid #6b4b1f;background:#fff9e6;color:#2a2a2a;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.25);min-height:0;transition:transform .15s}
+.cardb:hover:not(:disabled){transform:translateY(-6px) rotate(-1.5deg);background:#fff9e6}.cardb:disabled:hover{background:#fff9e6}
+.cardb .cn{font:700 .76rem/1.15 Georgia,serif;margin-top:10px}.cardb .ci{width:36px;height:36px}.cardb .ct{font-size:.66rem;text-transform:uppercase;letter-spacing:.05em}
+.cardb .cn,.cardb .ct{color:#2a2a2a}
+.cardb .cv{position:absolute;top:-9px;left:-9px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.cardb.t-a{border-color:#a8392f;color:#a8392f}.t-a .cv{background:#a8392f}.cardb.t-d{border-color:#2f5fa8;color:#2f5fa8}.t-d .cv{background:#2f5fa8}.cardb.t-h{border-color:#1f8a54;color:#1f8a54}.t-h .cv{background:#1f8a54}
+.cardb.t-s{border-color:#8a4fc0;color:#8a4fc0}.t-s .cv{background:#8a4fc0}.cardb small{font-size:.72rem;opacity:.85;font-weight:400}.rage{filter:hue-rotate(-25deg) saturate(1.5)}
+.cardb.new{animation:draw .5s}
+@keyframes draw{from{transform:translateY(34px) scale(.7);opacity:0}}
+@keyframes lungeg{40%{transform:translateX(34px)}}@keyframes lungeb{40%{transform:translateX(11px)}}
+@keyframes hit{20%,60%{transform:translateX(2px)}40%,80%{transform:translateX(-2px)}}
+@keyframes hop{40%{transform:translateY(-14px)}}@keyframes warn{50%{transform:scale(1.14)}}
+@keyframes fl{0%{opacity:0}15%{opacity:1}100%{opacity:0;transform:translateY(-34px)}}
+.lungeg{animation:lungeg .6s ease-in-out}.lungeb{animation:lungeb .6s ease-in-out}.hitb,.hitg{animation:hit .45s .3s}.hop{animation:hop .6s}.warn{animation:warn .5s 2}.dmg{animation:fl 1.1s .3s both}
+@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(22px)}}@keyframes foam{to{stroke-dashoffset:-30}}
+@keyframes fly{25%{transform:translate(14px,-8px)}50%{transform:translate(28px,2px)}75%{transform:translate(12px,8px)}}
+@keyframes bob{50%{transform:translateY(-1.5px)}}@keyframes hov{50%{transform:translateY(-.8px)}}@keyframes flap{to{transform:scaleY(.55)}}@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.cl{animation:drift 14s ease-in-out infinite alternate}.foam{animation:foam 3s linear infinite}.fly{animation:fly 6s ease-in-out infinite}.bob{animation:bob 2.4s ease-in-out infinite}.hov{animation:hov 2.2s ease-in-out infinite}
+.wing{transform-box:fill-box;transform-origin:50% 100%;animation:flap .16s ease-in-out infinite alternate}.note{animation:rise .45s both}
+@media (prefers-reduced-motion:reduce){.lungeg,.lungeb,.hitb,.hitg,.hop,.warn,.cardb.new,.cl,.foam,.fly,.bob,.hov,.wing,.note{animation:none}}.log{font-size:.95rem;color:var(--sub);margin-top:12px}.log div{margin-bottom:3px}
+.segs{display:flex;gap:6px;margin:10px 0 14px}.seg{flex:1;height:8px;border-radius:4px;background:var(--line)}.seg.on{background:var(--orange)}.seg.cur{background:linear-gradient(90deg,var(--orange) 40%,var(--line) 40%)}
+.lv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:720px){.lv{grid-template-columns:1fr}}
+.scene{position:relative;border-radius:22px;overflow:hidden;border:3px solid #d8a85c;box-shadow:0 6px 20px rgba(0,0,0,.15);background:#fff}
+.scene>svg{display:block;width:100%;height:auto}
+.panel{border-top:10px solid var(--orange)}.pt{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.star{width:30px;height:30px}.hearts{display:flex;gap:4px}.hearts svg{width:24px;height:22px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg1);padding:10px 16px;border-radius:20px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.shake,.node.cur{animation:none}.llama,#toast{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="g"><g transform="scale(.72)"><rect x="-15" y="-32" width="3.6" height="32" rx="1.5" fill="#a9743f"/><rect x="-9.5" y="-32" width="3.6" height="32" rx="1.5" fill="#b8803f"/><rect x="9" y="-32" width="3.6" height="32" rx="1.5" fill="#b8803f"/><rect x="14.5" y="-32" width="3.6" height="32" rx="1.5" fill="#a9743f"/>
+<rect x="-15" y="-3" width="3.6" height="3" fill="#4a3a2a"/><rect x="-9.5" y="-3" width="3.6" height="3" fill="#4a3a2a"/><rect x="9" y="-3" width="3.6" height="3" fill="#4a3a2a"/><rect x="14.5" y="-3" width="3.6" height="3" fill="#4a3a2a"/>
+<path d="M-18 -44 L-25 -54 L-21 -41Z" fill="#c58a4e"/><ellipse cx="0" cy="-37" rx="21" ry="11.5" fill="#c58a4e"/><ellipse cx="2" cy="-30" rx="17" ry="5" fill="#f3e2c8"/>
+<polygon points="9,-42 19,-43 25,-69 18,-70" fill="#c58a4e"/><polygon points="17,-44 19,-43 25,-69 22.5,-69" fill="#f3e2c8"/>
+<g transform="rotate(14 25 -72)"><ellipse cx="25" cy="-72" rx="8" ry="4.6" fill="#8d8579"/><ellipse cx="30.5" cy="-70.5" rx="4" ry="3" fill="#5f594f"/><circle cx="33" cy="-70.5" r="1" fill="#2b2118"/><circle cx="27" cy="-73.5" r="1.3" fill="#1d1710"/></g>
+<polygon points="20,-75 17.5,-88 23.5,-77" fill="#a9743f"/><polygon points="24,-76 26,-89 29,-77" fill="#8a5a30"/></g></g>
+<clipPath id="bc"><ellipse cx="-3.5" cy="1" rx="8" ry="5"/></clipPath>
+<g id="b"><g class="wing"><path d="M-2 -3 Q-6 -10 -1 -9 Q2 -7 1 -3Z" fill="#e3f2ff" stroke="#9cc3e6" stroke-width=".5" opacity=".92"/><path d="M1 -3 Q2 -11 7 -9 Q8 -6 3 -3Z" fill="#e3f2ff" stroke="#9cc3e6" stroke-width=".5" opacity=".92"/></g>
+<path d="M-3 4 L-4 7.5 M0 4.5 L0 8 M4 4 L5 7" stroke="#2b1d08" stroke-width=".8" stroke-linecap="round" fill="none"/>
+<ellipse cx="-3.5" cy="1" rx="8" ry="5" fill="#f2b705"/><g clip-path="url(#bc)"><rect x="-8" y="-5" width="2.4" height="12" fill="#2b1d08"/><rect x="-3.4" y="-5" width="2.4" height="12" fill="#2b1d08"/><rect x="1" y="-5" width="2.4" height="12" fill="#2b1d08"/></g>
+<polygon points="-11.3,1 -14,.3 -11.3,2.2" fill="#2b1d08"/><circle cx="4.5" cy=".5" r="4.2" fill="#c98a10"/><circle cx="9.5" cy=".5" r="3.2" fill="#2b1d08"/><circle cx="10.6" cy="-.6" r=".9" fill="#fff"/>
+<path d="M11 -2 Q13 -5.5 15.5 -4.5 M11.5 -1 Q14.5 -3 16 -1.2" stroke="#2b1d08" stroke-width=".6" fill="none" stroke-linecap="round"/></g>
+<g id="l"><rect x="-8" y="-2" width="16" height="12" rx="2" fill="#fff"/><path d="M-5 -2V-6a5 5 0 0 1 10 0V-2" fill="none" stroke="#fff" stroke-width="3"/></g>
+<g id="t"><polygon points="0,-34 11,-14 -11,-14" fill="#3f7d4e"/><polygon points="0,-22 14,2 -14,2" fill="#356f44"/><rect x="-2" y="2" width="4" height="8" fill="#7a5230"/></g>
+<g id="o"><rect x="-3" y="-4" width="6" height="22" fill="#7a5230"/><circle cx="0" cy="-16" r="18" fill="#5c9b4a"/><circle cx="-10" cy="-8" r="11" fill="#4f8c40"/><circle cx="10" cy="-8" r="11" fill="#4f8c40"/></g>
+<polygon id="h" points="0,-10 8.7,-5 8.7,5 0,10 -8.7,5 -8.7,-5" fill="#f2b705" stroke="#b07a00" stroke-width="1.5"/>
+</defs></svg>
+<main>
+  <h1 id="title"></h1>
+  <p class="sub" id="intro"></p>
+  <div class="bar" id="bar" hidden><span>Der Weg durch das Tal</span><span id="bc"></span></div>
+  <section id="game"></section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+// ===== EDIT ME =====
+const CONFIG = {
+  to: "Herrn Binnewald", from: "", code: "GUANACO-2026", lives: 3,
+  title: "Abschied aus dem Tal",
+  intro: "Folge dem Weg durch fünf Gebiete. Unterwegs verstecken sich einige Bienen.",
+  finale: "Hier ist deine ganze Nachricht noch einmal auf einen Blick.",
+  allBees: "Du hast alle Bienen gefunden. Viel Spaß mit dem Bossfight!",
+  bossWin: "Herzlichen Glückwunsch, du hast es geschafft!"
+};
+// x,y: node position on the 800×520 map; deco: scene style of the level pictures.
+// Level types: "input" (answer = number), "choice" (answer = index), "grid" (ans = [x,y], pt = start point). art: sign | rows | frac | tri
+const AREAS = [
+ {name:"Ebene",sub:"Die offenen Felder",x:110,y:432,gx:58,gy:450,deco:"plains",levels:[
+  {q:"Löse die Rechnung auf der Tafel.",type:"input",answer:66,art:"sign",sign:["48 + 37 − 19 = ?"],hint:"Rechne von links nach rechts.",msg:"Lieber Herr Binnewald,\n"},
+  {q:"Löse die Rechnung auf der Tafel.",type:"input",answer:180,art:"sign",sign:["12 × 15 = ?"],hint:"12 × 10 + 12 × 5.",msg:"ich habe dieses Guanaco-Spiel gemacht,"},
+  {q:"Löse die Rechnung auf der Tafel.",type:"input",answer:20,art:"sign",sign:["3 + 4 × 5 − 6 ÷ 2 = ?"],hint:"Punkt vor Strich.",msg:"um dir zu sagen,"}]},
+ {name:"Bienenwiese",sub:"Das Summen des Bienenstocks",x:300,y:425,gx:240,gy:452,deco:"meadow",levels:[
+  {q:"Ein Bienenstock füllt jede Woche 18 Gläser Honig. Wie viele Gläser sind es nach 7 Wochen?",type:"input",answer:126,art:"sign",sign:["18 Gläser pro Woche","7 Wochen lang"],hint:"18 × 7.",msg:"dass ich ein"},
+  {q:"In einem Bienenstock leben 240 Bienen. 3/8 von ihnen fliegen aus. Wie viele bleiben im Stock?",type:"input",answer:150,art:"frac",hint:"Berechne zuerst 3/8 von 240 und subtrahiere dann.",msg:"sehr schönes Jahr mit dir hatte"},
+  {q:"Eine Honigwabe hat Reihen mit 7, 8, 9, 10 und 11 Zellen. Wie viele Zellen sind es insgesamt?",type:"input",answer:45,art:"rows",hint:"Addiere die Reihen oder nimm den mittleren Wert mal 5.",msg:"und dass ich dich vermissen werde."}]},
+ {name:"Wald",sub:"Zwischen den Bäumen",x:140,y:290,gx:150,gy:336,deco:"forest",levels:[
+  {q:"Löse die Gleichung nach x.",type:"input",answer:8,art:"sign",sign:["4x − 7 = 2x + 9"],hint:"Fasse die x-Terme auf einer Seite zusammen.",msg:"Es hat viel Spaß gemacht,"},
+  {q:"Löse die Gleichung nach x.",type:"input",answer:6,art:"sign",sign:["2(x + 3) = 18"],hint:"Teile zuerst durch 2.",msg:"mit den Guanacos oder"},
+  {q:"Welche Zahl ist die größte?",type:"choice",options:["0,7","2/3","3/5","0,65"],answer:0,art:"sign",sign:["0,7   2/3   3/5   0,65"],hint:"Wandle die Brüche in Dezimalzahlen um.",msg:"dem Mathe-Casino zu spielen."}]},
+ {name:"Strand",sub:"Sand und Meer",x:590,y:420,gx:556,gy:470,deco:"beach",levels:[
+  {q:"Wie viel sind 15 % von 240?",type:"input",answer:36,art:"sign",sign:["15 % von 240"],hint:"10 % sind 24, und 5 % sind die Hälfte davon.",msg:"Es war auch lustig, deine Breaking-Bad-Witze zu hören."},
+  {q:"Wie groß ist der Flächeninhalt des Dreiecks in m²?",type:"input",answer:42,art:"tri",hint:"Grundseite × Höhe ÷ 2.",msg:"Ich war überrascht, als du"},
+  {q:"Ein Schwimmer legt 150 m in 3 Minuten zurück. Wie viele Meter schafft er im gleichen Tempo in 20 Minuten?",type:"input",answer:1000,art:"sign",sign:["150 m in 3 min","Wie weit in 20 min?"],hint:"Wie weit schwimmt er in 1 Minute?",msg:"das Guanaco-Tal-Spiel gemacht hast."}]},
+ {name:"Berg",sub:"Der Gipfel",x:690,y:185,gx:742,gy:224,deco:"mountain",levels:[
+  {q:"Verschiebe das Guanaco A(−3 | −2) um den Vektor (4 | 5).",type:"grid",pt:[-3,-2],ans:[1,3],ins:"Klicke auf A′.",hint:"Addiere 4 zu x und 5 zu y.",msg:"Ich wusste nicht, dass du das mit Claude machen könntest."},
+  {q:"Spiegle das Guanaco A(4 | 3) an der y-Achse.",type:"grid",pt:[4,3],ans:[-4,3],ins:"Klicke auf A′.",hint:"Die Spiegelung an der y-Achse ändert das Vorzeichen von x.",msg:"Ich hoffe, du hast sehr schöne Ferien.\n\n"},
+  {q:"Drehe das Guanaco A(−3 | 2) um O um 90° (gegen den Uhrzeigersinn).",type:"grid",pt:[-3,2],ans:[-2,-3],ins:"Klicke auf A′.",hint:"Eine 90°-Drehung schickt (x | y) nach (−y | x).",msg:"Viele liebe Grüße: Benjamin D. und ClaudeAI"}]}
+];
+// hidden bees: view is "map", an area name, or "finale"
+const BEES = [
+ {id:1,view:"map",x:346,y:48},{id:2,view:"map",x:197,y:421},{id:3,view:"map",x:372,y:449},
+ {id:4,view:"map",x:119,y:266},{id:5,view:"map",x:532,y:437},{id:6,view:"map",x:724,y:31},
+ {id:7,view:"Ebene",x:24,y:352},{id:8,view:"Bienenwiese",x:385,y:151},{id:9,view:"Wald",x:30,y:132},
+ {id:10,view:"Strand",x:385,y:203},{id:11,view:"Berg",x:386,y:316},
+ {id:12,view:"finale",pos:"right:22px;top:14px"}
+];
+// ===== end of editable part =====
+const $ = id => document.getElementById(id), game = $("game");
+let done = {}, found = new Set(), msgs = [], sel = 0;
+document.title = CONFIG.title; $("title").textContent = CONFIG.title; $("intro").textContent = CONFIG.intro;
+const BEE = '<svg viewBox="-15 -11 32 20" aria-hidden="true"><use href="#b"/></svg>';
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)};
+const counter=()=>{$("bc").innerHTML='<svg class="bi" viewBox="-15 -11 32 20" aria-hidden="true"><use href="#b"/></svg> '+found.size+"/"+BEES.length};
+function bees(host,view){
+  BEES.filter(b=>b.view===view&&!found.has(b.id)).forEach(b=>{
+    const e=document.createElement("button");e.className="bee";e.style.cssText=b.pos||("left:"+pct(b.x,view==="map"?800:400)+";top:"+pct(b.y,view==="map"?520:400)+";transform:translate(-50%,-50%)");e.innerHTML=BEE;e.setAttribute("aria-label","Eine versteckte Biene");
+    e.onclick=()=>{found.add(b.id);e.remove();counter();toast(found.size===BEES.length?"Alle Bienen gefunden! Auf der Karte hat sich etwas verändert.":"Biene gefunden! "+found.size+" von "+BEES.length);if(found.size===BEES.length){if(view==="map")map();else if(view==="finale")finale()}};
+    host.appendChild(e);
+  });
+}
+const nDone=a=>AREAS[a].levels.filter((_,l)=>done[a+"-"+l]).length;
+const areaDone=a=>nDone(a)===AREAS[a].levels.length;
+const current=()=>{const k=AREAS.findIndex((_,i)=>!areaDone(i));return k<0?AREAS.length-1:k};
+const pct=(v,t)=>(v/t*100).toFixed(2)+"%";
+const CHK='<svg viewBox="-12 -12 24 24" width="55%" aria-hidden="true"><path d="M-8 0L-2 6L9-6" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOCK='<svg viewBox="-12 -14 24 28" width="48%" aria-hidden="true"><use href="#l"/></svg>';
+const STAR='<svg class="star" viewBox="-12 -12 24 24" aria-hidden="true"><polygon points="0,-11 3,-3.5 11,-3.5 4.6,1.5 7,9.5 0,4.8 -7,9.5 -4.6,1.5 -11,-3.5 -3,-3.5" fill="#e0a928"/></svg>';
+
+// ---------- map ----------
+const PATH="M110 432 C170 470 245 468 300 425 C335 378 210 345 140 290 C190 215 410 235 470 330 C510 390 550 430 590 420 C660 410 640 290 690 185";
+const tr=(x,y,s)=>'<use href="#t" transform="translate('+x+' '+y+') scale('+(s||1)+')"/>';
+const hexes=[[0,0],[17.3,0],[-17.3,0],[8.7,15],[-8.7,15],[8.7,-15],[-8.7,-15]].map(p=>'<use href="#h" x="'+(360+p[0])+'" y="'+(442+p[1])+'"/>').join("");
+const ART='<svg viewBox="0 0 800 520" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8f0"/><stop offset="1" stop-color="#e4f1dc"/></linearGradient></defs>'+
+'<rect width="800" height="520" fill="url(#sk)"/><circle cx="540" cy="70" r="28" fill="#f7d56a"/><g fill="#fff"><g class="cl"><ellipse cx="110" cy="70" rx="48" ry="20"/></g><g class="cl" style="animation-delay:-5s"><ellipse cx="330" cy="50" rx="40" ry="16"/></g><g class="cl" style="animation-delay:-9s"><ellipse cx="450" cy="120" rx="30" ry="12"/></g></g>'+
+'<polygon points="0,260 90,170 190,250 300,150 420,250 520,165 620,260 800,200 800,300 0,300" fill="#aab4c8"/><polygon points="90,170 70,190 110,190" fill="#fff"/><polygon points="300,150 278,172 322,172" fill="#fff"/><polygon points="520,165 500,185 540,185" fill="#fff"/>'+
+'<path d="M0 285 Q200 250 400 285 T800 295 V520 H0Z" fill="#cfe3a0"/>'+
+'<ellipse cx="110" cy="445" rx="145" ry="68" fill="#b6d98a"/><ellipse cx="300" cy="430" rx="115" ry="58" fill="#d8e68f"/><ellipse cx="140" cy="285" rx="125" ry="62" fill="#8fc78a"/>'+
+'<polygon points="560,340 705,55 800,150 800,340" fill="#8f98b3"/><polygon points="705,55 800,150 800,340 690,340" fill="#7d86a4"/><polygon points="705,55 626,215 668,198 700,222 742,196 782,214 800,200 800,150" fill="#f4f7fd"/><line x1="705" y1="55" x2="705" y2="22" stroke="#7a4a30" stroke-width="3"/><polygon points="705,22 738,32 705,42" fill="#d9483b"/>'+
+'<path d="M470 520 C470 430 540 360 650 350 C720 345 770 350 800 340 V520Z" fill="#f0dca4"/><path d="M610 520 C620 470 680 425 740 415 C770 410 790 405 800 400 V520Z" fill="#7fb8e6"/>'+
+'<path d="M610 520 C620 470 680 425 740 415 C770 410 790 405 800 400" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="8 7" class="foam"/>'+
+'<path d="M'+PATH.slice(1)+'" fill="none" stroke="#c9a46c" stroke-width="14" stroke-linecap="round"/><path d="M'+PATH.slice(1)+'" fill="none" stroke="#f6ecd2" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 11"/>'+
+tr(60,280)+tr(95,305)+tr(195,305)+tr(215,268)+tr(55,325)+tr(165,252)+tr(105,255)+tr(585,335,.7)+tr(612,348,.6)+tr(556,350,.7)+
+'<use href="#o" transform="translate(240 408) scale(1.3)"/>'+hexes+'<g class="fly"><use href="#b" transform="translate(330 405) scale(.9)"/></g><g class="fly" style="animation-delay:-3s"><use href="#b" transform="translate(395 432) scale(.8)"/></g>'+
+'<g fill="#e95a5a"><circle cx="55" cy="430" r="5"/><circle cx="85" cy="495" r="5"/></g><g fill="#fff"><circle cx="190" cy="425" r="5"/><circle cx="40" cy="485" r="4"/></g>'+
+'<g stroke="#7a5230" stroke-width="3"><line x1="520" y1="445" x2="520" y2="485"/></g><path d="M495 445 A25 20 0 0 1 545 445Z" fill="#d9483b"/><path d="M520 425 A25 20 0 0 1 545 445H520Z" fill="#fff" opacity=".8"/></svg>';
+
+function map(){
+  counter();
+  const cur=current(),all=AREAS.every((_,i)=>areaDone(i)),unl=found.size===BEES.length,isB=sel===AREAS.length;
+  const A=isB?BOSS:AREAS[sel],C=AREAS[cur];
+  let nodes=AREAS.map((a,i)=>{
+    const st=areaDone(i)?"done":i===cur?"cur":"lock";
+    return '<button class="node '+st+(i===sel?" sel":"")+'" data-i="'+i+'" style="left:'+pct(a.x,800)+';top:'+pct(a.y,520)+'" aria-label="'+a.name+'">'+(st==="lock"?LOCK:st==="done"?CHK:i+1)+'<i>'+(i+1)+" · "+a.name+'</i></button>';
+  }).join("");
+  if(unl)nodes+='<button class="node boss'+(bossDone?" done":"")+(isB?" sel":"")+'" data-b="1" style="left:'+pct(BOSS.x,800)+';top:'+pct(BOSS.y,520)+'" aria-label="'+BOSS.name+'">'+(bossDone?CHK:STARN)+'<i>'+BOSS.name+'</i></button>';
+  const info=isB?'<span class="ic">!</span><div><b>Geheimes Level: '+BOSS.name+'</b><br><span class="sub">'+BOSS.sub+'</span></div>'+(bossDone?'<button disabled>Besiegt</button>':'<button class="primary" id="play">Kämpfen</button>'):
+    '<span class="ic">'+(sel+1)+'</span><div><b>Level '+(sel+1)+': '+A.name+'</b><br><span class="sub">'+A.sub+' · '+nDone(sel)+' von '+A.levels.length+' gelöst</span></div>'+
+    (all&&sel===AREAS.length-1?'<button id="rev">Umsehen</button><button class="primary" id="play">Grußkarte öffnen</button>':areaDone(sel)?'<button id="rev">Umsehen</button>':'<button class="primary" id="play">Spielen</button>');
+  game.innerHTML='<div class="w"><div class="frame"><div class="map" id="map">'+ART.replace(/<\/svg>$/,SEC(unl)+'</svg>')+nodes+'<svg class="llama" viewBox="-24 -66 52 68" style="left:'+pct(C.gx,800)+';top:'+pct(C.gy,520)+(C.gx>C.x?';transform:translate(-50%,-100%) scaleX(-1)':'')+'" aria-hidden="true"><g class="bob"><use href="#g"/></g></svg></div></div><div class="card info">'+info+'</div></div>';
+  game.querySelectorAll(".node").forEach(n=>n.onclick=()=>{if(n.dataset.b){sel=AREAS.length;map();return}const i=+n.dataset.i;if(i>cur){toast("Schließe zuerst die früheren Level ab");return}sel=i;map()});
+  const p=$("play");if(p)p.onclick=()=>isB?boss():all?finale():level(sel);
+  const rv=$("rev");if(rv)rv.onclick=()=>review(sel);bees($("map"),"map");
+}
+
+function gate(){
+  game.innerHTML='<div class="card w"><div class="lvl">Code erforderlich</div><p class="q">Gib deinen Code ein</p><input id="code" autocomplete="off" autocapitalize="characters" aria-label="Dein Code" placeholder="Dein Code"><button class="primary" id="open">Los!</button><div class="fb" id="fb"></div></div>';
+  const go=()=>{
+    if($("code").value.trim().toUpperCase()===CONFIG.code.toUpperCase()){$("bar").hidden=false;map()}
+    else{$("fb").className="fb bad";$("fb").textContent="Dieser Code funktioniert nicht. Prüfe ihn und versuche es erneut.";const c=$("code");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
+  };
+  $("open").onclick=go;$("code").onkeydown=e=>{if(e.key==="Enter")go()};$("code").focus();
+}
+
+// ---------- level scenes ----------
+const COL={beach:["#bfe3f5","#f0dca4"],meadow:["#bfe0f2","#cfe3a0"],forest:["#b9d9d0","#a8d19a"],plains:["#c8d6ef","#d9c27e"],mountain:["#b4b8d6","#e9edf7"]};
+const X=v=>200+v*24,Y=v=>240-v*24;
+const T=(x,y,t,o)=>'<text x="'+x+'" y="'+y+'" '+(o||"")+'>'+t+'</text>';
+const hexpts=(cx,cy,r)=>0;
+function artOf(L){
+  if(L.art==="rows"){let s="";[7,8,9,10,11].forEach((n,r)=>{for(let k=0;k<n;k++)s+='<use href="#h" x="'+(200+(k-(n-1)/2)*17.4)+'" y="'+(200+r*15.2)+'"/>'});return s}
+  if(L.art==="frac"){let s=T(200,180,"240 Bienen",'text-anchor="middle" font-size="24" font-family="Georgia" fill="#1d3b47"');for(let k=0;k<8;k++)s+='<rect x="'+(64+k*34)+'" y="200" width="30" height="50" rx="4" fill="'+(k<3?"#f2b705":"#fffdf6")+'" stroke="#b07a00" stroke-width="2"/>';return s+T(200,284,"3 von 8 Teilen fliegen aus",'text-anchor="middle" font-size="18" font-family="Georgia" fill="#1d3b47"')}
+  if(L.art==="tri")return '<polygon points="80,310 320,310 240,180" fill="#f2d28a" stroke="#8a5a30" stroke-width="3"/><line x1="240" y1="180" x2="240" y2="310" stroke="#8a5a30" stroke-width="2" stroke-dasharray="6 5"/><path d="M228 310V298H240" fill="none" stroke="#8a5a30" stroke-width="2"/>'+T(200,334,"12 m",'text-anchor="middle" font-size="20" font-family="Georgia" fill="#1d3b47"')+T(232,252,"7 m",'text-anchor="end" font-size="20" font-family="Georgia" fill="#1d3b47"');
+  const n=L.sign.length,mx=Math.max(...L.sign.map(s=>s.length)),f=mx>16?20:mx>10?28:36;
+  return '<rect x="55" y="150" width="290" height="140" rx="12" fill="#8a5a30"/><rect x="63" y="158" width="274" height="124" rx="8" fill="none" stroke="#c9a46c" stroke-width="2"/>'+
+    L.sign.map((s,i)=>T(200,220+(i-(n-1)/2)*f*1.4+f*.35,s,'text-anchor="middle" font-size="'+f+'" font-family="Georgia" fill="#fff3d6"')).join("");
+}
+function scene(A,L){
+  const d=A.deco,c=COL[d];
+  let s='<svg viewBox="0 0 400 400" id="sv" role="img" aria-label="Illustration zum Level"><rect width="400" height="400" fill="'+c[0]+'"/>';
+  s+=d==="beach"?'<rect y="30" width="400" height="75" fill="#7fb8e6"/><rect y="100" width="400" height="300" fill="'+c[1]+'"/>':'<polygon points="0,90 60,30 120,80 190,20 260,80 330,35 400,90" fill="#9a97b5"/><rect y="80" width="400" height="320" fill="'+c[1]+'"/>';
+  if(d==="forest")s+='<use href="#t" transform="translate(16 140) scale(1.4)"/><use href="#t" transform="translate(386 160) scale(1.4)"/><use href="#t" transform="translate(18 300) scale(1.4)"/><use href="#t" transform="translate(384 330) scale(1.4)"/>';
+  if(d==="meadow")s+='<use href="#o" transform="translate(18 160)"/><use href="#h" x="384" y="140"/><use href="#h" x="384" y="160"/><use href="#h" x="19" y="330"/>';
+  if(d==="mountain")s+='<polygon points="0,92 80,12 170,92" fill="#8f98b3"/><polygon points="80,12 62,42 80,34 98,46" fill="#fff"/><polygon points="140,92 240,6 345,92" fill="#7d86a4"/><polygon points="240,6 220,38 240,30 262,42" fill="#fff"/><polygon points="300,92 365,28 400,70 400,92" fill="#8f98b3"/><ellipse cx="16" cy="260" rx="14" ry="9" fill="#8f98b3"/><ellipse cx="386" cy="230" rx="12" ry="8" fill="#8f98b3"/><use href="#t" transform="translate(16 150) scale(1.3)"/><use href="#t" transform="translate(386 320) scale(1.3)"/>';
+  if(d==="beach")s+='<circle cx="18" cy="300" r="6" fill="#f3b8a8"/><circle cx="384" cy="200" r="6" fill="#f3b8a8"/>';
+  s+='<rect x="40" y="86" width="320" height="308" rx="12" fill="#f9f1dc"/>';
+  if(L.type==="grid"){
+    for(let i=-6;i<=6;i++)s+='<line x1="'+X(i)+'" y1="'+Y(-6.4)+'" x2="'+X(i)+'" y2="'+Y(6.4)+'" stroke="#d9cfb0" stroke-width=".8"/><line x1="'+X(-6.4)+'" y1="'+Y(i)+'" x2="'+X(6.4)+'" y2="'+Y(i)+'" stroke="#d9cfb0" stroke-width=".8"/>';
+    s+='<line x1="'+X(-6.4)+'" y1="240" x2="'+X(6.3)+'" y2="240" stroke="#2c3a2c" stroke-width="2"/><polygon points="'+X(6.7)+",240 "+X(6.2)+",235 "+X(6.2)+',245" fill="#2c3a2c"/><line x1="200" y1="'+Y(-6.4)+'" x2="200" y2="'+Y(6.3)+'" stroke="#2c3a2c" stroke-width="2"/><polygon points="200,'+Y(6.7)+" 195,"+Y(6.2)+" 205,"+Y(6.2)+'" fill="#2c3a2c"/>';
+    for(let i=-6;i<=6;i++)if(i){s+=T(X(i),253,i,'text-anchor="middle" font-size="8" fill="#555"')+T(192,Y(i)+3,i,'text-anchor="end" font-size="8" fill="#555"')}
+    s+=T(209,254,"O",'font-size="12" font-style="italic" font-weight="700" fill="#2c3a2c"')+'<circle cx="200" cy="240" r="3" fill="#2c3a2c"/>'+
+      '<g id="mk" display="none"><circle r="8" fill="#c47a3a" fill-opacity=".35" stroke="#c47a3a" stroke-width="2"/></g>'+
+      '<g id="an" display="none"><circle cx="'+X(L.ans[0])+'" cy="'+Y(L.ans[1])+'" r="4" fill="#1f8a54"/><use href="#g" transform="translate('+X(L.ans[0])+" "+(Y(L.ans[1])-1)+') scale(.4)"/>'+T(X(L.ans[0])+8,Y(L.ans[1])+16,"A′",'font-size="13" font-style="italic" font-weight="700" fill="#1f8a54"')+'</g>'+
+      '<circle cx="'+X(L.pt[0])+'" cy="'+Y(L.pt[1])+'" r="4" fill="#2447b8"/><use href="#g" transform="translate('+X(L.pt[0])+" "+(Y(L.pt[1])-1)+') scale(.4)"/>'+T(X(L.pt[0])+8,Y(L.pt[1])+16,"A",'font-size="13" font-style="italic" font-weight="700" fill="#2447b8"');
+  }else s+=artOf(L)+'<g transform="translate(78 386) scale(.6)"><g class="bob"><use href="#g"/></g></g>';
+  return s+"</svg>";
+}
+
+function level(a){
+  const l=AREAS[a].levels.findIndex((_,k)=>!done[a+"-"+k]);
+  if(l<0){sel=Math.min(a+1,AREAS.length-1);map();return}
+  const A=AREAS[a],L=A.levels[l],last=l===A.levels.length-1;
+  const segs=A.levels.map((_,k)=>'<span class="seg '+(done[a+"-"+k]?"on":k===l?"cur":"")+'"></span>').join("");
+  const ins=L.type==="grid"?L.ins+" Klicke im Koordinatensystem auf den Punkt und drücke dann „Prüfen“.":L.type==="choice"?"Wähle eine Antwort und drücke dann „Prüfen“.":"Gib deine Antwort ein und drücke dann „Prüfen“.";
+  game.innerHTML='<button class="link" id="back">Zurück zur Karte</button><div class="segs" aria-label="Fortschritt">'+segs+'</div><div class="lv"><div class="scene" id="sc">'+scene(A,L)+'</div>'+
+    '<div class="card panel" id="pn">'+'<div class="pt">'+STAR+'<div class="hearts" id="hr" role="img"></div></div><p class="lvl">'+A.name+' · Frage '+(l+1)+' von '+A.levels.length+'</p><p class="q">'+L.q+'</p><p class="ins">'+ins+'</p><div id="in"></div><div class="fb" id="fb" role="status"></div><button class="primary" id="chk" disabled>Prüfen</button><div id="reveal"></div></div></div>';
+  $("back").onclick=map;bees($("sc"),A.name);
+  let val=null,lives=CONFIG.lives;const chk=$("chk"),box=$("in");
+  const hearts=()=>{$("hr").setAttribute("aria-label","Leben: "+lives);$("hr").innerHTML=Array.from({length:CONFIG.lives},(_,i)=>'<svg viewBox="-10 -9 20 18" aria-hidden="true"><path d="M0 7C-13 -2 -8 -11 0 -4C8 -11 13 -2 0 7Z" fill="'+(i<lives?"#d9483b":"none")+'" stroke="'+(i<lives?"#a52a22":"#9a9a9a")+'" stroke-width="1.5"/></svg>').join("")};hearts();
+  const set=v=>{val=v;chk.disabled=false};
+  if(L.type==="grid"){
+    $("sv").onclick=e=>{
+      const r=$("sv").getBoundingClientRect(),px=(e.clientX-r.left)/r.width*400,py=(e.clientY-r.top)/r.height*400;
+      const gx=Math.max(-6,Math.min(6,Math.round((px-200)/24))),gy=Math.max(-6,Math.min(6,Math.round((240-py)/24)));
+      const m=$("mk");m.setAttribute("display","");m.setAttribute("transform","translate("+X(gx)+" "+Y(gy)+")");set([gx,gy]);$("fb").textContent="Ausgewählt: ("+gx+" | "+gy+")";$("fb").className="fb";
+    };
+  }else if(L.type==="choice"){
+    box.className="opts";
+    L.options.forEach((o,k)=>{const b=document.createElement("button");b.textContent=o;b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.classList.remove("pick"));b.classList.add("pick");set(k)};box.appendChild(b)});
+  }else{
+    box.innerHTML='<input id="ans" inputmode="decimal" aria-label="Deine Antwort" placeholder="Deine Antwort">';
+    $("ans").oninput=()=>{const v=parseFloat($("ans").value.replace(",","."));if(isNaN(v)){val=null;chk.disabled=true}else set(v)};
+    $("ans").onkeydown=e=>{if(e.key==="Enter"&&!chk.disabled)chk.click()};$("ans").focus();
+  }
+  chk.onclick=()=>{
+    const ok=L.type==="grid"?val[0]===L.ans[0]&&val[1]===L.ans[1]:val===L.answer,fb=$("fb"),pn=$("pn");
+    if(!ok){lives--;hearts();pn.classList.remove("shake");void pn.offsetWidth;pn.classList.add("shake");fb.className="fb bad";
+      if(lives>0){fb.textContent="Nicht ganz. Tipp: "+L.hint;return}
+      fb.textContent="Keine Leben mehr. Atme kurz durch und versuche es noch einmal.";
+      box.querySelectorAll("button,input").forEach(x=>x.disabled=true);if($("sv"))$("sv").onclick=null;
+      chk.textContent="Nochmal versuchen";chk.onclick=()=>level(a);return}
+    fb.className="fb ok";fb.textContent="Richtig!";done[a+"-"+l]=1;msgs.push({area:A.name,msg:L.msg});
+    if(L.type==="grid")$("an").setAttribute("display","");
+    box.querySelectorAll("button,input").forEach(x=>x.disabled=true);if($("sv"))$("sv").onclick=null;
+    $("reveal").innerHTML='<div class="note">'+L.msg+'</div>';
+    chk.textContent=last?"Zurück zur Karte":"Weiter";
+    chk.onclick=()=>{if(last){sel=Math.min(a+1,AREAS.length-1);map()}else level(a)};chk.focus();
+  };
+}
+
+function finale(){
+  game.innerHTML='<div class="card w" id="c"><p class="q">Für '+CONFIG.to+'</p><p>'+CONFIG.finale+'</p><div class="msgs">'+
+    '<div class="note" style="white-space:pre-line">'+AREAS.flatMap((A,a)=>A.levels.filter((_,l)=>done[a+"-"+l]).map(L=>L.msg)).join(" ")+'</div>'+'</div>'+
+    (found.size===BEES.length?'<div class="note"><b>Alle Bienen gefunden</b>'+CONFIG.allBees+'</div>':'')+(bossDone?'<div class="note"><b>Geheimes Level</b>'+CONFIG.bossWin+'</div>':'')+
+    '<div class="sig">'+CONFIG.from+'</div><button class="primary" id="mapb">Zurück zur Karte</button></div>';
+  $("mapb").onclick=map;bees($("c"),"finale");
+}
+// ---------- secret boss ----------
+const BOSS={name:"Die Bienenkönigin",sub:"Das geheime Kartenduell",x:155,y:125};
+let bossDone=false,B=null;
+const STARN='<svg viewBox="-12 -12 24 24" width="55%" aria-hidden="true"><polygon points="0,-11 3,-3.5 11,-3.5 4.6,1.5 7,9.5 0,4.8 -7,9.5 -4.6,1.5 -11,-3.5 -3,-3.5" fill="currentColor"/></svg>';
+const SEC=u=>u?'<path d="M40 126 Q110 116 180 126 Q160 150 135 160 Q110 176 88 160 Q60 150 40 126Z" fill="#8a5a30"/><ellipse cx="110" cy="124" rx="70" ry="14" fill="#9fd07a"/><ellipse cx="82" cy="118" rx="22" ry="8" fill="#e0a928"/><ellipse cx="82" cy="106" rx="19" ry="8" fill="#f2b705"/><ellipse cx="82" cy="94" rx="15" ry="7" fill="#e0a928"/><ellipse cx="82" cy="85" rx="10" ry="5" fill="#f2b705"/><ellipse cx="82" cy="114" rx="6" ry="4" fill="#5a3a10"/>':'<g fill="#fff" opacity=".96"><ellipse cx="110" cy="118" rx="64" ry="26"/><ellipse cx="72" cy="104" rx="38" ry="22"/><ellipse cx="148" cy="106" rx="40" ry="24"/></g>';
+const CARDS=[{n:"Huftritt",t:"a",v:4,w:3},{n:"Spuck-Attacke",t:"a",v:5,w:2},{n:"Wollsturm",t:"a",v:6,w:1.5},{n:"Wollmantel",t:"d",v:3,w:2.5},{n:"Felsenschild",t:"d",v:4,w:1.5},{n:"Honigtrank",t:"h",v:5,w:2}];
+const STRONG=[{n:"Kondorflug",t:"a",v:8,w:5},{n:"Felswall",t:"d",v:7,w:4},{n:"Honigelixier",t:"h",v:9,w:4},{n:"Honigfalle",t:"s",v:0,w:1}];
+function drawCard(pool){
+  const ok=pool.filter(c=>!(c.t==="s"&&B.hand.some(h=>h.t==="s")));
+  let r=Math.random()*ok.reduce((a,c)=>a+c.w,0);
+  for(const c of ok){r-=c.w;if(r<=0)return c}
+  return ok[0];
+}
+const IT=i=>i.t==="stich"?"Stich "+i.v:i.t==="schwarm"?"Schwarm "+i.n+" × "+i.v:"Honigpanzer +"+i.v;
+function nextIntent(){const r=Math.random(),g=B.rage?1:0;B.intent=r<.5?{t:"stich",v:ri(3,6)+2*g}:r<.8?{t:"schwarm",v:ri(2,3)+g,n:2}:{t:"panzer",v:4}}
+const ST=()=>{
+  let o='<rect x="195" y="48" width="165" height="26" rx="13" fill="#fff" opacity=".92"/>'+T(277,66,"Plant: "+(B.stun?"Gefangen!":IT(B.intent)),'text-anchor="middle" font-size="13" font-weight="700" fill="#1d3b47"');
+  const st=(B.armor>0?"Panzer "+B.armor+"   ":"")+(B.rage?"Wut":"");
+  return st?o+T(295,92,st,'text-anchor="middle" font-size="13" font-weight="800" fill="#7a2a2a"'):o;
+};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const sg=n=>String(n).replace("-","−");
+function genEq(hard){
+  if(hard){
+    if(ri(0,1)===0){const x=ri(2,10),a=ri(4,8),c=ri(1,a-1),b=ri(1,12);return{t:a+"x + "+b+" = "+c+"x + "+(b+(a-c)*x),x,hard:1,hint:"Bringe alle x auf eine Seite, dann rechne rückwärts."}}
+    const c=ri(2,4),d=ri(2,6),b=ri(1,c*d-1);return{t:"(x + "+b+") ÷ "+c+" = "+d,x:c*d-b,hard:1,hint:"Multipliziere zuerst mit "+c+"."}
+  }
+  const x=ri(2,12),a=ri(2,5),k=ri(0,2),b=ri(1,Math.min(15,a*x-1)),hint="Rechne rückwärts: erst die Zahl bei x wegnehmen, dann teilen.";
+  if(k===0)return{t:a+"x + "+b+" = "+(a*x+b),x,hint};
+  if(k===1)return{t:a+"x − "+b+" = "+sg(a*x-b),x,hint};
+  return{t:a+"(x + "+b+") = "+(a*(x+b)),x,hint:"Teile zuerst durch "+a+"."};
+}
+const logB=t=>{B.log.unshift(t);B.log=B.log.slice(0,4)};
+function boss(){B={p:30,b:36,bmax:36,armor:0,stun:false,rage:false,intent:null,hand:[CARDS[0]],act:2,mode:"main",eq:null,inc:0,log:["Das Duell beginnt. Die Königin zeigt dir, was sie plant."]};nextIntent();bossView()}
+function review(a){
+  const A=AREAS[a];
+  game.innerHTML='<button class="link" id="back">Zurück zur Karte</button><div class="lv"><div class="scene" id="sc">'+scene(A,A.levels[0])+'</div><div class="card panel"><p class="lvl">'+A.name+'</p><p class="q">Abgeschlossen</p><p>Du hast dieses Gebiet gelöst. Hier kannst du dich noch einmal umsehen.</p></div></div>';
+  $("back").onclick=map;bees($("sc"),A.name);
+}
+const ICON={a:'<polygon points="2,-11 -6,2 -1,2 -3,11 7,-3 1,-3" fill="currentColor"/>',d:'<path d="M0 -10 L9 -6 V1 C9 7 4 10 0 11 C-4 10 -9 7 -9 1 V-6Z" fill="currentColor"/>',h:'<path d="M0 -10 C6 -2 8 2 8 5 A8 8 0 0 1 -8 5 C-8 2 -6 -2 0 -10Z" fill="currentColor"/>',s:'<polygon points="0,-10 8.7,-5 8.7,5 0,10 -8.7,5 -8.7,-5" fill="currentColor"/>'};
+const TYPE={a:"Angriff",d:"Abwehr",h:"Heilung",s:"Spezial"};
+function bossScene(){
+  const an=B.anim||{};
+  const bar=(x,v,m,c,l)=>'<rect x="'+x+'" y="16" width="170" height="18" rx="9" fill="#fff" opacity=".85"/><rect x="'+x+'" y="16" width="'+(170*Math.max(0,v)/m)+'" height="18" rx="9" fill="'+c+'"/>'+T(x+85,30,l+" "+Math.max(0,v),'text-anchor="middle" font-size="12" font-weight="700" fill="#1d3b47"');
+  const dm=(x,y,t,c)=>T(x,y,t,'class="dmg" text-anchor="middle" font-size="26" font-weight="800" fill="'+c+'" stroke="#fff" stroke-width="1"');
+  let h="";for(let r=0;r<7;r++)for(let c=0;c<13;c++)h+='<use href="#h" transform="translate('+(c*33+(r%2?16:0))+' '+(60+r*29)+') scale(1.9)"/>';
+  const bc=an.t==="ba"?" lungeb":an.t==="warn"?" warn":an.t==="pa"?" hitb":"";
+  const gc=an.t==="pa"?" lungeg":an.t==="ba"?(an.n>0?" hitg":""):an.t==="heal"?" hop":"";
+  let fx="";
+  if(an.t==="pa")fx=dm(240,150,an.n>0?"−"+an.n:"Panzer!","#c0392b");
+  if(an.t==="ba")fx=(an.blocked?'<g class="dmg"><path d="M0 -10 L9 -6 V1 C9 7 4 10 0 11 C-4 10 -9 7 -9 1 V-6Z" transform="translate(172 285) scale(3)" fill="#5b8fd6" stroke="#fff" stroke-width="1"/></g>':"")+dm(120,235,an.n>0?"−"+an.n:"Block!",an.n>0?"#c0392b":"#2f5fa8");
+  if(an.t==="heal")fx=dm(120,235,"+"+an.n,"#1f8a54");
+  return '<svg viewBox="0 0 400 400" role="img" aria-label="Kartenduell gegen die Bienenkönigin"><rect width="400" height="400" fill="#f6d77a"/><g opacity=".3">'+h+'</g><polygon points="0,335 400,315 400,400 0,400" fill="#c98f2b"/>'+
+    '<g transform="translate(285 195) scale(-5.5 5.5)"><g class="hov'+(B.rage?" rage":"")+'"><g class="'+bc+'"><use href="#b"/><polygon points="12.5,-2.4 11.8,-5.6 10.7,-3.8 9.5,-6.4 8.3,-3.8 7.2,-5.6 6.5,-2.4" fill="#e0a928" stroke="#8a5a00" stroke-width=".35"/></g></g></g>'+
+    '<g transform="translate(95 340) scale(1.7)"><g class="'+gc+'"><use href="#g"/></g></g>'+fx+bar(20,B.p,30,"#d9483b","Du")+bar(210,B.b,B.bmax,"#8a4fc0","Königin")+ST()+'</svg>';
+}
+function bossView(){
+  const card=(c,i)=>{const ok=(B.mode==="main"&&c.t!=="d"&&B.act>0)||(B.mode==="defend"&&c.t==="d");return '<button class="cardb t-'+c.t+(i>=B.fresh&&i<B.fresh+(B.freshN||0)?" new":"")+'" data-i="'+i+'"'+(ok?"":" disabled")+'><span class="cv">'+(c.t==="s"?"!":c.v)+'</span><span class="cn">'+c.n+'</span><svg class="ci" viewBox="-12 -12 24 24" aria-hidden="true">'+ICON[c.t]+'</svg><span class="ct">'+TYPE[c.t]+'</span></button>'};
+  const hand=B.hand.length?'<div class="hand">'+B.hand.map(card).join("")+'</div>':'<p class="sub">Keine Karten auf der Hand.</p>';
+  let mid;
+  if(B.mode==="eq")mid='<p class="ins">Löse die Gleichung, um eine Karte zu ziehen:</p><p class="q">'+B.eq.t+'</p><input id="ans" inputmode="decimal" aria-label="Deine Antwort" placeholder="x = ?"><button class="primary" id="chk">Prüfen</button><button class="link" id="cancel" style="margin-top:8px">Abbrechen</button>';
+  else if(B.mode==="defend")mid='<p class="ins">Die Königin greift mit Stärke '+B.inc+' an! Spiele eine Abwehrkarte oder nimm den Treffer.</p><button class="primary" id="take">Treffer hinnehmen</button>';
+  else{const dis=B.hand.length>=5||B.act<1?" disabled":"";mid='<button class="primary" id="draw"'+dis+'>Einfache Gleichung lösen<br><small>gewöhnliche Karte</small></button><button class="primary" id="drawH"'+dis+'>Schwere Gleichung lösen<br><small>2 starke Karten</small></button><button id="endt" style="width:100%;margin-top:10px">Zug beenden</button>'}
+  game.innerHTML='<button class="link" id="back">Zurück zur Karte</button><div class="lv"><div class="scene">'+bossScene()+'</div><div class="card panel"><p class="q">'+BOSS.name+'</p><p class="lvl">Aktionen: '+B.act+' von 2</p>'+(B.mode==="defend"?"":'<p class="ins" style="margin-bottom:8px">Die Königin plant: '+(B.stun?"gefangen, sie setzt aus":IT(B.intent))+'</p>')+mid+'<p class="lvl" style="margin-top:14px">Deine Hand</p>'+hand+'<div class="log">'+B.log.map(l=>"<div>"+l+"</div>").join("")+'</div></div></div>';
+  B.anim=null;B.fresh=-99;B.freshN=0;
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{if(!B.busy)f()}};
+  on("back",map);
+  game.querySelectorAll(".cardb").forEach(b=>b.onclick=()=>{if(!B.busy)playCard(+b.dataset.i)});
+  on("draw",()=>{B.eq=genEq(false);B.mode="eq";bossView()});on("drawH",()=>{B.eq=genEq(true);B.mode="eq";bossView()});
+  on("endt",endTurn);
+  on("cancel",()=>{B.mode="main";bossView()});
+  on("take",()=>{B.p-=B.inc;logB("Du nimmst "+B.inc+" Schaden.");B.mode="main";B.act=2;B.anim={t:"ba",n:B.inc};nextIntent();bossView()});
+  const chk=()=>{
+    const v=parseFloat($("ans").value.replace(",","."));
+    if(v===B.eq.x){const pool=B.eq.hard?STRONG:CARDS,n=Math.min(B.eq.hard?2:1,5-B.hand.length),got=[];for(let k=0;k<n;k++){const c=drawCard(pool);B.hand.push(c);got.push("„"+c.n+"“")}B.fresh=B.hand.length-n;B.freshN=n;B.act--;B.mode="main";logB("Richtig! Du ziehst "+got.join(" und ")+".");after()}
+    else{logB("Nicht ganz. Tipp: "+B.eq.hint);bossView()}
+  };
+  on("chk",chk);const a=$("ans");if(a){a.onkeydown=e=>{if(e.key==="Enter"&&!B.busy)chk()};a.focus()}
+  if((B.b<=0||B.p<=0)&&!B.ending){B.ending=true;B.busy=true;const w=B.b<=0;setTimeout(()=>bossEnd(w),1300)}
+}
+function after(){if(B.b<=0||B.act>0)return bossView();B.busy=true;bossView();setTimeout(()=>{B.busy=false;endTurn()},1000)}
+function playCard(i){
+  const c=B.hand[i];
+  if(B.mode==="defend"&&c.t==="d"){B.hand.splice(i,1);const dmg=Math.max(0,B.inc-c.v);B.p-=dmg;logB("Du spielst „"+c.n+"“ und blockst "+Math.min(c.v,B.inc)+". Schaden: "+dmg+".");B.mode="main";B.act=2;B.anim={t:"ba",n:dmg,blocked:true};nextIntent();return bossView()}
+  if(B.mode!=="main"||B.act<1||c.t==="d")return;
+  B.hand.splice(i,1);B.act--;
+  if(c.t==="a"){const d=ri(0,2),dmg=Math.max(1,c.v-d),ab=Math.min(B.armor,dmg);B.armor-=ab;B.b-=dmg-ab;B.anim={t:"pa",n:dmg-ab};logB("„"+c.n+"“ trifft die Königin für "+(dmg-ab)+" Schaden"+(ab?" (Panzer hält "+ab+" ab)":d?" (sie weicht teilweise aus)":"")+".");if(B.b<=B.bmax/2&&B.b>0&&!B.rage){B.rage=true;logB("Die Königin gerät in Wut! Ihre Angriffe werden stärker.");nextIntent()}}
+  else if(c.t==="s"){B.stun=true;logB("Die Honigfalle hält die Königin fest. Sie setzt ihren nächsten Zug aus.")}
+  else{B.p=Math.min(30,B.p+c.v);B.anim={t:"heal",n:c.v};logB("„"+c.n+"“ heilt dich um "+c.v+".")}
+  after();
+}
+function endTurn(){
+  const it=B.intent;B.act=2;
+  if(B.stun){B.stun=false;logB("Die Königin klebt in der Honigfalle und setzt aus.");B.mode="main";nextIntent();return bossView()}
+  if(it.t==="panzer"){B.armor+=it.v;logB("Die Königin baut einen Honigpanzer (+"+it.v+").");B.anim={t:"warn"};B.mode="main";nextIntent();return bossView()}
+  B.inc=it.v*(it.n||1);logB("Die Königin greift an: "+(it.n?it.n+" × "+it.v:"Stich")+" = "+B.inc+".");
+  if(B.hand.some(c=>c.t==="d")){B.mode="defend";B.anim={t:"warn"};return bossView()}
+  B.p-=B.inc;logB("Du nimmst "+B.inc+" Schaden.");B.mode="main";B.anim={t:"ba",n:B.inc};nextIntent();bossView();
+}
+function bossEnd(win){
+  if(win)bossDone=true;
+  game.innerHTML='<div class="card w"><p class="q">'+(win?"Die Bienenkönigin ist besiegt!":"Die Bienenkönigin war stärker.")+'</p>'+(win?'<div class="note">'+CONFIG.bossWin+'</div>':'<p>Kein Problem, versuche es noch einmal.</p>')+'<button class="primary" id="a1">'+(win?"Zurück zur Karte":"Nochmal versuchen")+'</button>'+(win?"":'<button class="link" id="a2" style="margin-top:10px">Zurück zur Karte</button>')+'</div>';
+  $("a1").onclick=win?map:boss;const a2=$("a2");if(a2)a2.onclick=map;
+}
+gate();
+</script>
+</body>
+</html>
